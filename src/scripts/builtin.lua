@@ -51,6 +51,13 @@ callback(function()
         return
     end
 
+    if persistent.autoload ~= "" then
+        s_name = "Sayori"
+        n_name = "Natsuki"
+        y_name = "Yuri"
+        m_name = "Monika"
+    end
+
     if resumeLoadedDialogue() then
         return
     end
