@@ -170,7 +170,10 @@ function game:enter(openMenu)
             state.switch(mainMenu, true)
         end)
     else
+        local wasPageTurnSoundSuppressed = pageTurnSoundSuppressed
+        pageTurnSoundSuppressed = true
         startLabel("after_load")
+        pageTurnSoundSuppressed = wasPageTurnSoundSuppressed
     end
 end
 

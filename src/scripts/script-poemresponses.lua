@@ -1203,7 +1203,6 @@ hide("n_eye")
 hide("n_eye2")
 hide("blood")
 hide("blood2")
--- RENPY: stop sound
 callback(function()
     stopSound()
     playMusicString("<from " .. tostring(currentpos) .. " loop 4.444>bgm/5.ogg")
@@ -3445,4 +3444,3 @@ say("mc", "You say that like I'm going to hurt her...")
 say("m", "Sorry, I didn't really mean that~", "1l")
 say("m", "If anything, she might accidentally hurt herself.")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

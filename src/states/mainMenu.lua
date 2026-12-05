@@ -144,8 +144,8 @@ function mainMenu:mousepressed(x, y, button)
     if button == 1 then
         for i, v in ipairs(self.textButtons) do
             if v.hover then
-                v.action()
                 selectSound:clone():play()
+                v.action()
             end
         end
     end

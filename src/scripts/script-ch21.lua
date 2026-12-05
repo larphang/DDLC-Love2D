@@ -393,7 +393,7 @@ end)
 callback(function()
     menu_clicked = 0
 end)
-hideWindow()
+--hideWindow()
 jump("ch21_end_menu")
 label("ch21_end_menu")
 
@@ -661,4 +661,3 @@ hide("monika", { layer = "front" })
 hideWindow()
 windowAuto()
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

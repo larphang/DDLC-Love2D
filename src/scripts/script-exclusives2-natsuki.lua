@@ -1,37 +1,3 @@
--- ADVANCED RENPY: init python
--- PYTHON: class RectCluster(object):
--- PYTHON: def __init__(self, theDisplayable, numRects=12, areaWidth = 30, areaHeight = 30):
--- PYTHON: self.sm = SpriteManager(update=self.update)
--- PYTHON: self.rects = [ ]
--- PYTHON: self.displayable = theDisplayable
--- PYTHON: self.numRects = numRects
--- PYTHON: self.areaWidth = areaWidth
--- PYTHON: self.areaHeight = areaHeight
--- PYTHON
--- PYTHON: for i in range(self.numRects):
--- PYTHON: self.add(self.displayable)
--- PYTHON
--- PYTHON: def add(self, d):
--- PYTHON: s = self.sm.create(d)
--- PYTHON: s.x = (random.random() - 0.5) * self.areaWidth * 2
--- PYTHON: s.y = (random.random() - 0.5) * self.areaHeight * 2
--- PYTHON: s.width = random.random() * self.areaWidth / 2
--- PYTHON: s.height = random.random() * self.areaHeight / 2
--- PYTHON: self.rects.append(s)
--- PYTHON
--- PYTHON: def update(self, st):
--- PYTHON: for s in self.rects:
--- PYTHON: s.x = (random.random() - 0.5) * self.areaWidth * 2
--- PYTHON: s.y = (random.random() - 0.5) * self.areaHeight * 2
--- PYTHON: s.width = random.random() * self.areaWidth / 2
--- PYTHON: s.height = random.random() * self.areaHeight / 2
--- PYTHON: return 0
--- PYTHON
--- ADVANCED RENPY: image n_rects_ghost1:
--- ADVANCED RENPY: image n_rects_ghost2:
--- ADVANCED RENPY: image n_rects_ghost3:
--- ADVANCED RENPY: image n_rects_ghost4:
--- ADVANCED RENPY: image n_rects_ghost5:
 local function makeRectCluster(x, y, fadesIn, jumps)
     local displayable = { elapsed = 0, rectangles = {} }
 
@@ -126,7 +92,6 @@ say("n", "fucking monikammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm", "4x")
 callback(function()
     style.say_dialogue = style.normal
 end)
--- RENPY: $ _history_list[-1].what = "Freaking Monika..."
 callback(function()
     _history_list[-1].what = "Freaking Monika..."
 end)
@@ -165,7 +130,6 @@ callback(function()
 end)
 say("n", "But I'll tell you one thing, [player].")
 say("n", "Consider this a lesson straight from the Literature Club:{nw}", "4l")
--- RENPY: $ _history_list[-1].what = "Consider this a lesson straight from the Literature Club: Don't judge a book by its cover!"
 callback(function()
     _history_list[-1].what = "Consider this a lesson straight from the Literature Club: Don't judge a book by its cover!"
 end)
@@ -283,7 +247,9 @@ say("n", "My dad would beat the shit out of me if he found this.")
 callback(function()
     style.say_dialogue = style.normal
 end)
--- RENPY: $ _history_list[-1].what = "I don't even know what my dad would do if he found this."
+callback(function()
+    _history_list[-1].what = "I don't even know what my dad would do if he found this."
+end)
 say("n", "At least it's safe here in the clubroom.")
 show("n_cg1_exp3", nil, { at = "cgfade" })
 say("n", "'Cept Monika's kind of a jerk about it...")
@@ -393,4 +359,3 @@ say("m", "Anyway...!", "5a")
 say("m", "Why don't we all share poems now?")
 
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

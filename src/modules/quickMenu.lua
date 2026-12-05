@@ -49,6 +49,26 @@ local historyViewportX = 220
 local historyViewportY = 118
 local historyViewportWidth = 900
 local historyViewportHeight = 490
+local hoveredControl
+local hoveredControlMenu
+local hoveredControlThisFrame = false
+
+local function playSelectSound()
+    selectSound:clone():play()
+end
+
+local function setHoveredControl(control)
+    if not control then
+        return
+    end
+
+    control = tostring(menuScreen) .. ":" .. control
+    hoveredControlThisFrame = true
+    if hoveredControl ~= control then
+        hoverSound:clone():play()
+        hoveredControl = control
+    end
+end
 
 local quickButtons = {
     { label = "History", action = "history" },
@@ -224,6 +244,9 @@ local function getSlotData(slot)
 end
 
 local function drawQuickButton(label, x, y, width, height, hovered, selected)
+    if hovered then
+        setHoveredControl("button:" .. label)
+    end
     local background = (hovered or selected) and quickHover or quickIdle
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(
@@ -278,6 +301,9 @@ end
 local function drawPageButton(number, x, y, mouseX, mouseY)
     local selected = number == page
     local hovered = inside(x, y, 36, 36, mouseX, mouseY)
+    if hovered then
+        setHoveredControl("page:" .. number)
+    end
     love.graphics.setFont(normalFont)
     if selected then
         love.graphics.setColor(203 / 255, 53 / 255, 136 / 255, 1)
@@ -297,6 +323,9 @@ local function drawSlot(slot, mouseX, mouseY)
     local width = 276
     local height = 206
     local hovered = inside(x, y, width, height, mouseX, mouseY)
+    if hovered then
+        setHoveredControl("slot:" .. slot)
+    end
     local data = getSlotData(slot)
 
     love.graphics.setColor(1, 1, 1, 1)
@@ -321,6 +350,9 @@ end
 
 local function drawNavigationButton(label, x, y, width, mouseX, mouseY)
     local hovered = inside(x, y, width, 38, mouseX, mouseY)
+    if hovered then
+        setHoveredControl("navigation:" .. label)
+    end
     love.graphics.setFont(navigationFont)
     local outline = hovered and { 1, 170 / 255, 204 / 255, 1 }
         or { 190 / 255, 93 / 255, 158 / 255, 1 }
@@ -488,6 +520,9 @@ local function drawSettings(mouseX, mouseY)
 
     for _, slider in ipairs(settingsSliders) do
         local hovered = inside(slider.x, slider.barY - 8, 350, 46, mouseX, mouseY)
+        if hovered then
+            setHoveredControl("slider:" .. slider.id)
+        end
         drawOutlinedText(slider.label, slider.x, slider.labelY, navigationFont, hovered)
 
         love.graphics.setColor(1, 1, 1, 1)
@@ -513,6 +548,9 @@ local function drawSettings(mouseX, mouseY)
 
     love.graphics.setColor(1, 1, 1, 1)
     local muteImage = settings.muteAll and checkSelectedForeground or checkForeground
+    if inside(820, 425, 160, 38, mouseX, mouseY) then
+        setHoveredControl("mute")
+    end
     love.graphics.draw(muteImage, 820, 435)
     love.graphics.setFont(normalFont)
     love.graphics.setColor(170 / 255, 170 / 255, 170 / 255, 1)
@@ -717,6 +755,7 @@ end
 local function handleNavigationClick(mouseX, mouseY)
     if titleLoadMenu then
         if inside(75, 652, 170, 38, mouseX, mouseY) then
+            playSelectSound()
             closeMenu()
             return true
         end
@@ -724,6 +763,7 @@ local function handleNavigationClick(mouseX, mouseY)
         for index, action in ipairs(actions) do
             local y = 400 + (index - 1) * 40
             if inside(75, y, 190, 38, mouseX, mouseY) then
+                playSelectSound()
                 activateTitleNavigation(action)
                 return true
             end
@@ -732,6 +772,7 @@ local function handleNavigationClick(mouseX, mouseY)
     end
 
     if inside(86, 652, 170, 38, mouseX, mouseY) then
+        playSelectSound()
         closeMenu()
         return true
     end
@@ -740,6 +781,7 @@ local function handleNavigationClick(mouseX, mouseY)
     for index, action in ipairs(actions) do
         local y = 345 + (index - 1) * 42
         if inside(86, y, 190, 38, mouseX, mouseY) then
+            playSelectSound()
             activateGameNavigation(action)
             return true
         end
@@ -820,6 +862,7 @@ function quickMenu.mousepressed(x, y, button)
     local mouseY = y * 720 / love.graphics.getHeight()
     if menuScreen == "slots" then
         if button == 2 then
+            playSelectSound()
             if confirmDeleteSlot then
                 confirmDeleteSlot = nil
             else
@@ -833,8 +876,10 @@ function quickMenu.mousepressed(x, y, button)
 
         if confirmDeleteSlot then
             if inside(480, 365, 130, 38, mouseX, mouseY) then
+                playSelectSound()
                 deleteSlot(confirmDeleteSlot)
             elseif inside(670, 365, 130, 38, mouseX, mouseY) then
+                playSelectSound()
                 confirmDeleteSlot = nil
             end
             return true
@@ -846,6 +891,7 @@ function quickMenu.mousepressed(x, y, button)
         for number = 1, pageCount do
             local xPage = pagesX + (number - 1) * 46
             if inside(xPage, 681, 36, 36, mouseX, mouseY) then
+                playSelectSound()
                 page = number
                 selectedSlot = 1
                 releaseThumbnails()
@@ -856,6 +902,7 @@ function quickMenu.mousepressed(x, y, button)
             local column = (slot - 1) % 3
             local row = math.floor((slot - 1) / 3)
             if inside(390 + column * 296, 195 + row * 216, 276, 206, mouseX, mouseY) then
+                playSelectSound()
                 selectedSlot = slot
                 if button == 1 then
                     activateSlot(slot)
@@ -891,12 +938,14 @@ function quickMenu.mousepressed(x, y, button)
                 return true
             end
             if inside(820, 425, 160, 38, mouseX, mouseY) then
+                playSelectSound()
                 settings.muteAll = not settings.muteAll
                 applyAudioSettings()
                 return true
             end
             for _, slider in ipairs(settingsSliders) do
                 if inside(slider.x, slider.barY - 8, 350, 46, mouseX, mouseY) then
+                    playSelectSound()
                     activeSettingsSlider = slider.id
                     setSliderValue(slider, mouseX)
                     return true
@@ -921,6 +970,7 @@ function quickMenu.mousepressed(x, y, button)
     for _, quickButton in ipairs(quickButtons) do
         local buttonWidth = quickButtonWidth(quickButton.label)
         if inside(xButton, y, buttonWidth, 30, mouseX, mouseY) then
+            playSelectSound()
             activateQuickButton(quickButton.action)
             return true
         end
@@ -934,6 +984,7 @@ function quickMenu.keypressed(key)
         return false
     end
     if key == "escape" or key == "backspace" then
+        playSelectSound()
         if confirmDeleteSlot then
             confirmDeleteSlot = nil
         else
@@ -945,6 +996,7 @@ function quickMenu.keypressed(key)
     if menuScreen == "slots" then
         if confirmDeleteSlot then
             if key == "return" or key == "kpenter" then
+                playSelectSound()
                 deleteSlot(confirmDeleteSlot)
             end
             return true
@@ -953,44 +1005,69 @@ function quickMenu.keypressed(key)
         if key == "left" then
             if selectedSlot % 3 ~= 1 then
                 selectedSlot = selectedSlot - 1
+                hoverSound:clone():play()
             end
         elseif key == "right" then
             if selectedSlot % 3 ~= 0 then
                 selectedSlot = selectedSlot + 1
+                hoverSound:clone():play()
             end
         elseif key == "up" then
             if selectedSlot > 3 then
                 selectedSlot = selectedSlot - 3
+                hoverSound:clone():play()
             end
         elseif key == "down" then
             if selectedSlot <= 3 then
                 selectedSlot = selectedSlot + 3
+                hoverSound:clone():play()
             end
         elseif key == "pageup" then
-            page = math.max(1, page - 1)
-            releaseThumbnails()
+            if page > 1 then
+                page = page - 1
+                releaseThumbnails()
+                hoverSound:clone():play()
+            end
         elseif key == "pagedown" then
-            page = math.min(pageCount, page + 1)
-            releaseThumbnails()
+            if page < pageCount then
+                page = page + 1
+                releaseThumbnails()
+                hoverSound:clone():play()
+            end
         elseif key == "delete" then
             if love.filesystem.getInfo(slotPath(selectedSlot)) then
+                playSelectSound()
                 confirmDeleteSlot = selectedSlot
             end
         elseif key == "return" or key == "kpenter" or key == "space" then
+            playSelectSound()
             activateSlot(selectedSlot)
         end
         return true
     elseif menuScreen == "history" then
         if key == "up" then
+            local previousScroll = historyScroll
             historyScroll = historyScroll - 40
+            clampHistoryScroll()
+            if historyScroll ~= previousScroll then
+                hoverSound:clone():play()
+            end
         elseif key == "down" then
+            local previousScroll = historyScroll
             historyScroll = historyScroll + 40
+            clampHistoryScroll()
+            if historyScroll ~= previousScroll then
+                hoverSound:clone():play()
+            end
         end
-        clampHistoryScroll()
         return true
     elseif menuScreen == "settings" and (key == "left" or key == "right") then
+        local previousSpeed = tonumber(settings.dialogueSpeed) or 1
         local change = key == "right" and 0.25 or -0.25
-        settings.dialogueSpeed = math.max(0.25, math.min(2, (tonumber(settings.dialogueSpeed) or 1) + change))
+        settings.dialogueSpeed = math.max(0.25, math.min(2, previousSpeed + change))
+        if settings.dialogueSpeed ~= previousSpeed then
+            hoverSound:clone():play()
+        end
         return true
     elseif menuScreen == "pause" and (key == "up" or key == "down") then
         return true
@@ -1011,6 +1088,12 @@ function quickMenu.draw()
     local width = love.graphics.getWidth()
     local height = love.graphics.getHeight()
     local mouseX, mouseY = scaledMousePosition()
+
+    if hoveredControlMenu ~= menuScreen then
+        hoveredControl = nil
+        hoveredControlMenu = menuScreen
+    end
+    hoveredControlThisFrame = false
 
     love.graphics.push("all")
     love.graphics.origin()
@@ -1037,6 +1120,9 @@ function quickMenu.draw()
     end
 
     love.graphics.pop()
+    if not hoveredControlThisFrame then
+        hoveredControl = nil
+    end
 end
 
 return quickMenu

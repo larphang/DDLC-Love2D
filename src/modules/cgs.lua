@@ -493,13 +493,14 @@ function cgs.show(name, options)
     local fadeIn = options.at == "cgfade" or fadeInImages[name]
     cgs.shown[name] = {
         displayable = createDisplayable(name),
-        alpha = fadeIn and 0 or 1,
+        alpha = options.alpha == nil and (fadeIn and 0 or 1) or options.alpha,
         fadeIn = fadeIn and 0.5 or nil,
         transform = options.at,
         zorder = options.zorder or 0,
         layer = options.layer or "master",
         elapsed = 0,
         order = cgs.order,
+        settings = options,
     }
 end
 
@@ -511,6 +512,7 @@ function cgs.hide(name, callback)
 
     local fadeOut = fadeOutImages[name] and 0.5 or 0
     if fadeOut > 0 then
+        item.settings.alpha = nil
         item.hiding = true
         item.fadeDuration = fadeOut
         item.callback = callback
@@ -615,9 +617,14 @@ function cgs.draw(layer)
     for _, item in ipairs(items) do
         local displayable = item.displayable
         if type(displayable) == "table" and displayable.draw then
-            displayable:draw(item.alpha)
+            displayable:draw(item.settings.alpha == nil and item.alpha or item.settings.alpha)
         else
-            drawStaticImage(displayable, item.alpha, item.transform, item.elapsed or 0)
+            drawStaticImage(
+                displayable,
+                item.settings.alpha == nil and item.alpha or item.settings.alpha,
+                item.transform,
+                item.elapsed or 0
+            )
         end
     end
 end

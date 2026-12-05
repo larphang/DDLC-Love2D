@@ -1490,4 +1490,3 @@ say(nil, "Sayori will always be my dearest friend.")
 say(nil, "And I'll do whatever it takes to put a smile on her face every day.")
 
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

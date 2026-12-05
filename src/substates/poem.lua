@@ -4,7 +4,7 @@ local poemFonts = {
     yuri = { "fonts/gui/y1.ttf", 32 },
     sayori = { "fonts/gui/s1.ttf", 34 },
     natsuki = { "fonts/gui/n1.ttf", 28 },
-    monika = { "fonts/gui/m1.ttf", 34 },
+    monika = { "fonts/gui/m1.TTF", 34 },
 }
 
 local function clamp(value, minimum, maximum)
@@ -53,9 +53,11 @@ function poemReader:enter(poem, options)
         self.dismissImage = love.graphics.newImage("gui/poem_dismiss.png")
     end
 
-    local pageTurn = love.audio.newSource("audio/sfx/pageflip.ogg", "static")
-    pageTurn:play()
-    self.pageTurn = pageTurn
+    if not pageTurnSoundSuppressed then
+        local pageTurn = love.audio.newSource("audio/sfx/pageflip.ogg", "static")
+        pageTurn:play()
+        self.pageTurn = pageTurn
+    end
 
     self.musicEnabled = self.options.music ~= false
     self.revertMusic = self.options.revert_music ~= false
@@ -114,6 +116,7 @@ function poemReader:dismiss()
     end
     self.dismissed = true
 
+    selectSound:clone():play()
     local image = self.options.img
     state.killSubstate()
     stopDialogue = false

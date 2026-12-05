@@ -1,6 +1,10 @@
 label("after_load")
 
 callback(function()
+    if anticheat == 0 then
+        anticheat = persistent.anticheat
+    end
+
     if persistent.playthrough == 0 then
         restore_all_characters()
     end
@@ -27,26 +31,29 @@ callback(function()
         else
             persistent.yuri_kill = 200
         end
+        discardLoadedDialogueResume()
         jump(persistent.autoload)
 
         return
-        --[[ elseif (anticheat or persistent.anticheat) ~= persistent.anticheat then
+    elseif anticheat ~= persistent.anticheat then
+        print(anticheat, persistent.anticheat)
         stopMusic()
         scene("black")
         say(nil, "The save file could not be loaded.")
         say(nil, "Are you trying to cheat?")
-        callback(function()
-            m_name = "Monika"
-        end)
         show("monika", "1", { at = "t11" })
-        say("m", "You're so funny" .. (persistent.playername == "" and "." or ", [persistent.playername]."))
+        say("Monika", "You're so funny" .. (persistent.playername == "" and "." or ", [persistent.playername]."))
         callback(function()
             __canQuit = true
             love.event.push("quit", "restart")
         end)
 
-        return ]]
+        return
     end
 
-    jump("start")
+    if resumeLoadedDialogue() then
+        return
+    end
+
+    jump(persistent.autoload ~= "" and persistent.autoload or "start")
 end)

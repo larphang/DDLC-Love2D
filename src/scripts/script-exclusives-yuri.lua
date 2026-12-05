@@ -592,4 +592,3 @@ say(nil, "I pick up the bag of chocolates.")
 say(nil, "In the end, we hastily clean up without so much as a word between us.")
 say(nil, "I get the feeling this is something neither of us will have the courage to bring up...")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

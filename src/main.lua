@@ -13,6 +13,7 @@ style = {
 local cursor = require("modules.cursor")
 
 function love.load()
+    require "modules.filemodule"
     state = require "modules.state"
     Ease = require "modules.Ease"
     Timer = require "lib.timer"

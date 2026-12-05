@@ -1341,4 +1341,3 @@ show("yuri", nil, { zorder = 1, at = "thide" })
 hide("yuri")
 say(nil, "After that exchange, I make my way out the door, and Yuri follows.")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

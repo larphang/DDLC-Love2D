@@ -93,9 +93,6 @@ callback(function()
 end)
 call("ch4_main")
 
--- ADVANCED RENPY: python:
--- PYTHON: try: renpy.file(config.basedir + "/hxppy thxughts.png")
--- PYTHON: except: open(config.basedir + "/hxppy thxughts.png", "wb").write(renpy.file("hxppy thxughts.png").read())
 callback(function()
     love.filesystem.write("hxppy thxughts.png", love.filesystem.read("assets/hxppy thxughts.png"))
     chapter = 5
@@ -125,9 +122,6 @@ jump("playthrough2")
 label("playthrough2")
 
 call("poem")
--- ADVANCED RENPY: python:
--- PYTHON: try: renpy.file(config.basedir + "/CAN YOU HEAR ME.txt")
--- PYTHON: except: open(config.basedir + "/CAN YOU HEAR ME.txt", "wb").write(renpy.file("CAN YOU HEAR ME.txt").read())
 callback(function()
     love.filesystem.write("CAN YOU HEAR ME.txt", love.filesystem.read("assets/data/CAN YOU HEAR ME.txt"))
     chapter = 1
@@ -137,9 +131,6 @@ call("poemresponse_start")
 call("ch21_end")
 
 call("poem", { false })
--- ADVANCED RENPY: python:
--- PYTHON: try: renpy.file(config.basedir + "/iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.txt")
--- PYTHON: except: open(config.basedir + "/iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.txt", "wb").write(renpy.file("iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.txt").read())
 callback(function()
     love.filesystem.write("iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.txt", love.filesystem.read("assets/data/iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii.txt"))
     chapter = 2
@@ -205,14 +196,10 @@ stopMusic({ fadeout = 2.0 })
 scene("black")
 show("end", nil, {})
 transition("dissolve_scene_full")
---pause(pause_length)
 callback(function()
-    -- quick_menu = true
-    -- state.switch(splashScreen)
     Timer.after(pause_length, function()
         quick_menu = true
         state.switch(splashScreen)
     end)
 end)
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

@@ -654,4 +654,3 @@ show("natsuki", nil, { zorder = 1, at = "thide" })
 hide("natsuki")
 say(nil, "I return to my seat and slip the book into my bag.")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

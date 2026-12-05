@@ -585,4 +585,3 @@ label("__rpy_if_ae6f3d09f18c8b7e")
 returnDialogue(true)
 label("ch20_main2")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

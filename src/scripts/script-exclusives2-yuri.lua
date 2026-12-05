@@ -426,8 +426,8 @@ end)
 say(nil, "{cps=150}I start heading down the hallway.{/cps}{nw}")
 say(nil, "{cps=150}The most logical place for Yuri to be would be the nearest water fountain...{/cps}{nw}")
 say("mc", "{cps=150}Let's see...{/cps}{nw}")
--- ADVANCED RENPY: window hide(None)
--- ADVANCED RENPY: window auto
+hideWindow()
+windowAuto()
 scene("club_day")
 show("noise", nil, { zorder = 100, at = "noise_alpha" })
 show("vignette", nil, { zorder = 100, at = "vignetteflicker(-2.030)" })
@@ -438,7 +438,9 @@ say(nil, "{cps=150}Yuri said it wouldn't take long...{/cps}{nw}")
 say(nil, "{cps=150}Ten minutes pass.{/cps}{nw}")
 say(nil, "{cps=150}...{/cps}{nw}")
 
--- RENPY: $ del _history_list[-37:]
+callback(function()
+    removeDialogueHistory(37)
+end)
 callback(function()
     if poemwinner[0] == "yuri" and chapter == 3 then
         call("__rpy_if_fe3a7c8719c6d8f7", nil, true)
@@ -599,9 +601,13 @@ say("y", "Did...")
 say("y", "Did I just...")
 say(nil, "Yuri looks at me like she needs to confirm what just happened.")
 show("y_cg2_exp3", nil, {})
-show("y_cg2_nochoc:", nil, {})
--- RENPY: alpha 0
--- RENPY: linear 0.5 alpha 1
+show("y_cg2_nochoc", nil, { alpha = 0 })
+callback(function()
+    local noChocolate = getImageDisplayable("y_cg2_nochoc")
+    if noChocolate then
+        Timer.tween(0.5, noChocolate.settings, { alpha = 1 }, "linear")
+    end
+end)
 hide("y_cg2_exp2")
 say("y", "U-Um...")
 say("y", "[player]...")
@@ -619,7 +625,9 @@ scene("closet")
 show("yuri", "2t", { zorder = 2, at = "t11" })
 transition("wipeleft")
 say("y", "[player]...")
--- RENPY: play sound closet_close
+callback(function()
+    playSoundString("closet_close")
+end)
 show("dark", nil, { zorder = 100 })
 transition("wipeleft")
 say("y", "My heart...")
@@ -654,7 +662,9 @@ say("y", "...Haah...")
 callback(function()
     pause(3.0)
 end)
--- RENPY: play sound closet_open
+callback(function()
+    playSoundString("closet_open")
+end)
 stopMusic({})
 show("layer", "master", {})
 hide("yuripupils")
@@ -688,10 +698,23 @@ show("yuri", "eyes_base", {})
 callback(function()
     pause(1.0)
 end)
-show("bg", "glitch", {})
--- RENPY: yoffset 480 ytile 2
--- RENPY: linear 0.25 yoffset 0
--- RENPY: repeat
+show("bg", "glitch", { yoffset = 480, ytile = 2 })
+callback(function()
+    local glitchBackground = getImageDisplayable("bg")
+    if not glitchBackground then
+        return
+    end
+
+    local function dropBackground()
+        if getImageDisplayable("bg") ~= glitchBackground then
+            return
+        end
+        glitchBackground.settings.yoffset = 480
+        Timer.tween(0.25, glitchBackground.settings, { yoffset = 0 }, "linear", dropBackground)
+    end
+
+    Timer.tween(0.25, glitchBackground.settings, { yoffset = 0 }, "linear", dropBackground)
+end)
 show("yuri", "glitch", { at = "i11" })
 callback(function()
     gtext = glitchtext(80)
@@ -717,25 +740,55 @@ say("y", "I hope it hasn't really been showing or anything!", "3t")
 say("y", "I would hate for you to think I'm weird just after we started spending time together...")
 say("y", "I mean...")
 show("bg", "corridor", {})
--- RENPY: xoffset 0
--- RENPY: parallel:
--- RENPY: 0.36
--- RENPY: xoffset 1
--- RENPY: repeat
--- RENPY: parallel:
--- RENPY: 0.49
--- RENPY: xoffset 0
--- RENPY: repeat
-show("black", nil, { zorder = 5 })
--- RENPY: alpha 0.5
--- RENPY: parallel:
--- RENPY: 0.36
--- RENPY: alpha 0.5
--- RENPY: repeat
--- RENPY: parallel:
--- RENPY: 0.49
--- RENPY: alpha 0.475
--- RENPY: repeat
+callback(function()
+    local background = getImageDisplayable("bg")
+    if not background then
+        return
+    end
+
+    local function shakeBackground()
+        Timer.after(0.36, function()
+            if getImageDisplayable("bg") ~= background then
+                return
+            end
+            background.settings.xoffset = 1
+            Timer.after(0.49, function()
+                if getImageDisplayable("bg") ~= background then
+                    return
+                end
+                background.settings.xoffset = 0
+                shakeBackground()
+            end)
+        end)
+    end
+
+    shakeBackground()
+end)
+show("black", nil, { zorder = 5, alias = "yuri_glitch_black", alpha = 0.5 })
+callback(function()
+    local blackOverlay = getImageDisplayable("yuri_glitch_black")
+    if not blackOverlay then
+        return
+    end
+
+    local function pulseBlackOverlay()
+        Timer.after(0.36, function()
+            if getImageDisplayable("yuri_glitch_black") ~= blackOverlay then
+                return
+            end
+            blackOverlay.settings.alpha = 0.5
+            Timer.after(0.49, function()
+                if getImageDisplayable("yuri_glitch_black") ~= blackOverlay then
+                    return
+                end
+                blackOverlay.settings.alpha = 0.475
+                pulseBlackOverlay()
+            end)
+        end)
+    end
+
+    pulseBlackOverlay()
+end)
 playMusic("t9", {})
 say("y", "Everyone has a few unusual things about them.")
 say("y", "But expressing those things so soon after meeting someone is usually seen as inappropriate...or unlikable.", "1v")
@@ -770,17 +823,31 @@ say("y", "Yeah...", "1m")
 say("y", "...")
 playMusic("hb", {})
 show("layer", "master", { at = "heartbeat" })
-show("yuri", "as", { zorder = 4 })
-say(nil, "yuri/eyesfull.png")
--- RENPY: i11
--- RENPY: alpha 0.0
--- RENPY: block:
--- RENPY: 2.012 * 4 - 1.49
--- RENPY: alpha 1.0
--- RENPY: 0.52
--- RENPY: alpha 0.0
--- RENPY: 1.49
--- RENPY: repeat
+show("yuri", "eyesfull", { zorder = 4, at = "i11", alpha = 0 })
+callback(function()
+    local character = getCharactersOnLayer("master").yuri
+    if not character then
+        return
+    end
+
+    local function pulseYuri()
+        Timer.after(2.012 * 4 - 1.49, function()
+            if getCharactersOnLayer("master").yuri ~= character then
+                return
+            end
+            character.alpha = 1
+            Timer.after(0.52, function()
+                if getCharactersOnLayer("master").yuri ~= character then
+                    return
+                end
+                character.alpha = 0
+                Timer.after(1.49, pulseYuri)
+            end)
+        end)
+    end
+
+    pulseYuri()
+end)
 callback(function()
     pause(2.0)
 end)
@@ -1231,7 +1298,7 @@ callback(function()
 end)
 say("y", "Will{space=60}[gtext]{nw}")
 hide("monika", { layer = "front" })
--- ADVANCED RENPY: window hide(None)
+hideWindow()
 callback(function()
     poemsread = 0
 end)
@@ -1240,7 +1307,6 @@ callback(function()
 end)
 playMusic("t5", {})
 scene("club_day")
--- ADVANCED RENPY: window show(None)
--- ADVANCED RENPY: window auto
+showWindow()
+windowAuto()
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

@@ -201,7 +201,7 @@ registerImageDisplayable("credits_text", function(settings)
     return displayable
 end)
 
-local monikaCreditsFont = love.graphics.newFont("fonts/gui/m1.ttf", 40)
+local monikaCreditsFont = love.graphics.newFont("fonts/gui/m1.TTF", 40)
 local lyricLines = {
     { "mcredits_1a", "Every day,", 10.33, -205, 0 },
     { "mcredits_1b", "I imagine a future where", 11.75, -35, 0 },
@@ -778,7 +778,9 @@ end)
 show("credits_ts", nil, { zorder = 1 })
 show("credits_made_with_love", nil, { zorder = 2 })
 pause(9.3)
-playSoundString("page_turn")
+callback(function()
+    playSoundString("page_turn")
+end)
 show("credits_poem_end", nil, { zorder = 3, alpha = 0 })
 callback(function()
     local displayable = getImageDisplayable("credits_poem_end")

@@ -32,13 +32,13 @@ end
 
 function dialog:mousepressed(x, y, button)
     if button == 1 then
-        if self.yesDialog.hover and self.name ~= "" then
+        if self.yesDialog.hover then
+            selectSound:clone():play()
             self.yesDialog.action()
-            selectSound:clone():play()
         end
-        if self.noDialog.hover and self.name ~= "" then
-            self.noDialog.action()
+        if self.noDialog.hover then
             selectSound:clone():play()
+            self.noDialog.action()
         end
     end
 end

@@ -1008,9 +1008,12 @@ function drawImageDisplayables(layer, behindCharacters)
         love.graphics.rotate(math.rad(settings.rotate or 0))
         love.graphics.scale(
             width / 1280 * zoom * (settings.xzoom or 1),
-            height / 720 * zoom
+            height / 720 * zoom * (settings.ytile or 1)
         )
         love.graphics.translate(-640, -360)
+        if settings.ytile and settings.ytile ~= 1 then
+            love.graphics.setScissor(0, 0, 1280, 720)
+        end
         if type(displayable) == "table" and displayable.draw then
             displayable:draw(alpha)
         else
@@ -1074,7 +1077,7 @@ local function hideImageDisplayable(name, callback)
 end
 
 function getImageDisplayable(name)
-    return shownImageDisplayables[name]
+    return shownImageDisplayables[name] or cgs.shown[name]
 end
 
 bg = nil
@@ -1473,6 +1476,7 @@ outfits.yuri["1u"] = { y__1Left, y__1Right, y__uHead }
 outfits.yuri["1v"] = { y__1Left, y__1Right, y__vHead }
 outfits.yuri["1w"] = { y__1Left, y__1Right, y__wHead }
 outfits.yuri["cuts"] = { love.graphics.newImage("images/yuri/cuts.png") }
+outfits.yuri["eyesfull"] = { love.graphics.newImage("images/yuri/eyesfull.png") }
 outfits.yuri["stab_1"] = { love.graphics.newImage("images/yuri/stab/1.png") }
 outfits.yuri["stab_2"] = { love.graphics.newImage("images/yuri/stab/2.png") }
 outfits.yuri["stab_3"] = { love.graphics.newImage("images/yuri/stab/3.png") }
@@ -2249,6 +2253,9 @@ function _show(who, outfit, settings)
         end
         return
     end
+    if who == "bg" and outfit and showImageDisplayable(outfit, settings, "bg") then
+        return
+    end
     if cgs.hasImage(who) then
         cgs.show(who, settings)
         return
@@ -2623,7 +2630,7 @@ local wholeSceneTransitionNames = {
     dissolve_scene_half = true,
 }
 
-local function runSceneTransition(oldBackground, newBackground, name, callback, useFullScene)
+local function runSceneTransition(oldBackground, newBackground, name, callback)
     oldBackground = oldBackground or black
     newBackground = newBackground or black
     stopDialogue = true
@@ -2633,7 +2640,7 @@ local function runSceneTransition(oldBackground, newBackground, name, callback, 
         return
     end
 
-    if useFullScene and wholeSceneTransitionNames[name] then
+    if wholeSceneTransitionNames[name] then
         fullSceneTransition = true
         captureFullSceneTransition = true
         fullSceneTransitionMask = wipeLeftMask
@@ -2780,8 +2787,7 @@ function _transition(name, callback)
         pending and pending.old or bg,
         pending and pending.new or bg,
         name,
-        callback,
-        pending == nil
+        callback
     )
 end
 
@@ -3156,6 +3162,9 @@ end
 
 function playSound(file, options)
     options = type(options) == "table" and options or {}
+    if pageTurnSoundSuppressed and tostring(file):match("pageflip%.ogg$") then
+        return
+    end
     for index = #activeSoundSources, 1, -1 do
         if not activeSoundSources[index]:isPlaying() then
             table.remove(activeSoundSources, index)

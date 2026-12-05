@@ -830,4 +830,3 @@ say(nil, "Monika smiles sweetly at me, causing my stomach to knot.")
 say(nil, "Such a genuine person really does make a good President, regardless of what she says.")
 say(nil, "If only I could get the chance to talk to her a little more...")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

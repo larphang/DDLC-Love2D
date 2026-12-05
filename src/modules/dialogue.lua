@@ -173,6 +173,12 @@ local function resolveDialogueVariable(name)
     return tostring(value)
 end
 
+local function interpolateDialogueVariables(value)
+    return value:gsub("%[([%a_][%w_%.]*)%]", function(name)
+        return resolveDialogueVariable(name) or ("[" .. name .. "]")
+    end)
+end
+
 local function parseDialogueMarkup(dialogue)
     local chunks = {}
     local colorSpans = {}
@@ -802,6 +808,7 @@ local function closeCallScreen(confirmed)
         return
     end
 
+    selectSound:clone():play()
     local screen = activeCallScreen
     activeCallScreen = nil
     local version = controlFlowVersion
@@ -976,7 +983,12 @@ function executeDialogueCommand(command)
 
         for _, choice in ipairs(args[1]) do
             if not choice.condition or choice.condition() then
-                table.insert(choices, choice)
+                local displayedChoice = {}
+                for key, value in pairs(choice) do
+                    displayedChoice[key] = value
+                end
+                displayedChoice.text = interpolateDialogueVariables(choice.text)
+                choices[#choices + 1] = displayedChoice
             end
         end
 
@@ -1217,9 +1229,7 @@ function beginSay(sayer_, dialogue, outfit)
 
     applyDialogueTextStyle()
 
-    local interpolatedText = dialogue:gsub("%[([%a_][%w_%.]*)%]", function(name)
-        return resolveDialogueVariable(name) or ("[" .. name .. "]")
-    end)
+    local interpolatedText = interpolateDialogueVariables(dialogue)
     NewText,
     dialogueColorSpans,
     dialogueItalicSpans,
@@ -1569,10 +1579,13 @@ function updateDialogue(dt)
 
         if mouseX >= panel.x and mouseX <= panel.x + panel.width then
             for index = 1, #activeMenu.choices do
-                local choiceY = panel.y + panel.padding + (index - 1) * panel.rowHeight
+                local choiceY = panel.y + panel.padding + panel.choiceYs[index]
 
-                if mouseY >= choiceY and mouseY <= choiceY + panel.rowHeight then
-                    activeMenu.selected = index
+                if mouseY >= choiceY and mouseY <= choiceY + panel.rowHeights[index] then
+                    if activeMenu.selected ~= index then
+                        activeMenu.selected = index
+                        hoverSound:clone():play()
+                    end
                     break
                 end
             end
@@ -1725,6 +1738,7 @@ local function chooseDialogueMenuChoice(index)
         return
     end
 
+    selectSound:clone():play()
     activeMenu = nil
 
     if choice.label then
@@ -1774,9 +1788,9 @@ function mousepressedDialogue(x, y, button)
 
             if x >= panel.x and x <= panel.x + panel.width then
                 for index = 1, #activeMenu.choices do
-                    local choiceY = panel.y + panel.padding + (index - 1) * panel.rowHeight
+                    local choiceY = panel.y + panel.padding + panel.choiceYs[index]
 
-                    if y >= choiceY and y <= choiceY + panel.rowHeight then
+                    if y >= choiceY and y <= choiceY + panel.rowHeights[index] then
                         chooseDialogueMenuChoice(index)
                         return
                     end
@@ -1835,14 +1849,6 @@ function keypressedDialogue(key)
         return
     end
 
-    if key == "s" then
-        saveDialogue()
-        return
-    elseif key == "l" then
-        loadDialogue()
-        return
-    end
-
     if not activeMenu then
         if (key == "return" or key == "kpenter" or key == "space")
             and currentCommand
@@ -1863,9 +1869,17 @@ function keypressedDialogue(key)
     end
 
     if key == "up" then
-        activeMenu.selected = (activeMenu.selected - 2) % #activeMenu.choices + 1
+        local selected = (activeMenu.selected - 2) % #activeMenu.choices + 1
+        if selected ~= activeMenu.selected then
+            activeMenu.selected = selected
+            hoverSound:clone():play()
+        end
     elseif key == "down" then
-        activeMenu.selected = activeMenu.selected % #activeMenu.choices + 1
+        local selected = activeMenu.selected % #activeMenu.choices + 1
+        if selected ~= activeMenu.selected then
+            activeMenu.selected = selected
+            hoverSound:clone():play()
+        end
     elseif key == "return" or key == "kpenter" or key == "space" then
         chooseDialogueMenuChoice(activeMenu.selected)
     end
@@ -1874,6 +1888,30 @@ end
 local dialogueSavePath = "saves/slot1"
 local dialogueSaveHeader = "DDLC_DIALOGUE_SAVE_V1"
 local savedCallStacks = {}
+local pendingLoadedDialogue
+
+function resumeLoadedDialogue()
+    if not pendingLoadedDialogue then
+        return false
+    end
+
+    local continuation = pendingLoadedDialogue
+    pendingLoadedDialogue = nil
+    currentLabel = continuation.label
+    dialogueQueue = currentLabel.commands
+    currentCommandIndex = continuation.commandIndex
+    currentCommand = nil
+    activeMenu = nil
+    waitingForInput = false
+    callStack = continuation.callStack
+    controlFlowVersion = controlFlowVersion + 1
+    nextDialogueCommand()
+    return true
+end
+
+function discardLoadedDialogueResume()
+    pendingLoadedDialogue = nil
+end
 
 local function copyCallStack(source)
     source = source or callStack
@@ -2580,6 +2618,10 @@ function loadDialogue(savePath)
         print("[Dialogue] Unable to load dialogue: save data is invalid.")
         return false
     end
+    if not labels["after_load"] then
+        print("[Dialogue] Unable to load dialogue: after_load label is unavailable.")
+        return false
+    end
 
     local screen = {}
     for _, savedValue in ipairs(screenValues) do
@@ -2606,6 +2648,7 @@ function loadDialogue(savePath)
         and commandIndex > #labelDefinition.commands then
         loadCommandIndex = 1
     end
+    local oldanticheat = anticheat
 
     local stateModule = rawget(_G, "state")
     if stateModule and stateModule.currentSubstate() then
@@ -2631,24 +2674,27 @@ function loadDialogue(savePath)
         target[key] = savedValue.value
     end
 
+    anticheat = oldanticheat
+
+    local wasPageTurnSoundSuppressed = pageTurnSoundSuppressed
+    pageTurnSoundSuppressed = true
+
     restoreDialogueScreen(screen)
 
-    currentLabel = loadLabelDefinition
-    dialogueQueue = currentLabel.commands
-    currentCommandIndex = loadCommandIndex - 1
-    currentCommand = nil
-    activeMenu = nil
-    waitingForInput = false
     dialoguePause = 0
     started = true
-    controlFlowVersion = controlFlowVersion + 1
-    callStack = savedCallStacks[savePath] and copyCallStack(savedCallStacks[savePath])
-        or restoredCallStack
-        or inferCallStack(labelName)
-    nextDialogueCommand()
+    pendingLoadedDialogue = {
+        label = loadLabelDefinition,
+        commandIndex = loadCommandIndex - 1,
+        callStack = savedCallStacks[savePath] and copyCallStack(savedCallStacks[savePath])
+            or restoredCallStack
+            or inferCallStack(labelName),
+    }
     restoreDialogueSubstate(screen.substate)
     restoreDialogueMusic(screen)
+    startLabel("after_load")
 
+    pageTurnSoundSuppressed = wasPageTurnSoundSuppressed
     print("[Dialogue] Loaded at " .. labelName .. ":" .. commandIndex .. ".")
     return true
 end
@@ -2656,18 +2702,42 @@ end
 function getDialogueMenuBounds()
     local screenWidth = love.graphics.getWidth()
     local fontHeight = mainFont:getHeight()
-    local rowHeight = fontHeight + 20
     local padding = 20
     local width = 400
-    local height = (#activeMenu.choices * rowHeight) + (padding * 2)
+    local textWidth = width - (padding * 2)
+    local rowHeights = {}
+    local rowTextHeights = {}
+    local rowTexts = {}
+    local choiceYs = {}
+    local rowsHeight = 0
+
+    for index, choice in ipairs(activeMenu.choices) do
+        local _, lines = mainFont:getWrap(choice.text, textWidth)
+        if #lines == 0 then
+            lines = { "" }
+        end
+        local textHeight = #lines * fontHeight
+        local rowHeight = math.max(fontHeight + 20, textHeight + 20)
+        rowHeights[index] = rowHeight
+        rowTextHeights[index] = textHeight
+        rowTexts[index] = table.concat(lines, "\n")
+        choiceYs[index] = rowsHeight
+        rowsHeight = rowsHeight + rowHeight
+    end
+
+    local height = rowsHeight + (padding * 2)
+    local y = (519 - height) / 2 - 2
 
     return {
         x = (screenWidth - width) / 2,
-        y = (519 - height) / 2,
+        y = y,
         width = width,
         height = height,
-        rowHeight = rowHeight,
         padding = padding,
+        rowHeights = rowHeights,
+        rowTextHeights = rowTextHeights,
+        rowTexts = rowTexts,
+        choiceYs = choiceYs,
     }
 end
 
@@ -3039,34 +3109,47 @@ function drawDialogue()
 
     if activeMenu then
         local panel = getDialogueMenuBounds()
+        local previousFont = love.graphics.getFont()
+        love.graphics.setFont(mainFont)
 
         for index, choice in ipairs(activeMenu.choices) do
-            local choiceY = panel.y + panel.padding + (index - 1) * panel.rowHeight
+            local choiceY = panel.y + panel.padding + panel.choiceYs[index]
+            local rowHeight = panel.rowHeights[index]
+            local backgroundHeight = choiceIdleBackground:getHeight()
+                + rowHeight - mainFont:getHeight() - 20
             love.graphics.draw(
                 choiceIdleBackground,
                 panel.x + panel.padding,
                 choiceY,
-                0
+                0,
+                1,
+                backgroundHeight / choiceIdleBackground:getHeight()
             )
             if index == activeMenu.selected then
                 love.graphics.draw(
                     choiceHoverBackground,
                     panel.x + panel.padding,
                     choiceY,
-                    0
+                    0,
+                    1,
+                    backgroundHeight / choiceHoverBackground:getHeight()
                 )
             end
 
             love.graphics.setColor(0, 0, 0)
             love.graphics.printf(
-                choice.text,
+                panel.rowTexts[index],
                 panel.x + panel.padding,
-                choiceY + 8,
+                choiceY + 8 + math.max(
+                    0,
+                    (rowHeight - 20 - panel.rowTextHeights[index]) / 2
+                ),
                 panel.width - (panel.padding * 2),
                 "center"
             )
             love.graphics.setColor(1, 1, 1)
         end
+        love.graphics.setFont(previousFont)
     end
 
     drawPassiveMenu()

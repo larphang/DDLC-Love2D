@@ -1057,4 +1057,3 @@ callback(function()
 end)
 
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

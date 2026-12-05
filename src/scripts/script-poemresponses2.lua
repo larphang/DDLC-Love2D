@@ -42,12 +42,10 @@ say("y", "See, aren't I the most thoughtful person in the club?")
 callback(function()
     playSoundString("sfx/glitch2.ogg")
 end)
--- say("play", "sfx/glitch2.ogg", "sound")
 show("yuri", "glitch", {})
 callback(function()
     pause(0.2)
 end)
--- RENPY: stop sound
 callback(function()
     stopSound()
 end)
@@ -144,7 +142,9 @@ end)
 callback(function()
     audio.t5c = playMusicString("<from " .. tostring(currentpos) .. " loop 4.444>bgm/5_ghost.ogg")
 end)
--- RENPY: stop music_poem fadeout 2.0
+callback(function()
+    _stopMusic({ channel = "music_poem", fadeout = 2.0 })
+end)
 callback(function()
     _playMusic("t5c", { fadein = 2.0, tight = true })
 end)
@@ -274,7 +274,6 @@ menu({
     },
 })
 label("__rpy_option_fe5a5df8f87f849a")
--- RENPY: pass
 returnDialogue(true)
 label("ch23_n_end")
 callback(function()
@@ -314,7 +313,9 @@ end)
 callback(function()
     audio.t5c = playMusicString("<from " .. tostring(currentpos) .. " loop 4.444>bgm/5.ogg")
 end)
--- RENPY: stop music_poem fadeout 2.0
+callback(function()
+    _stopMusic({ channel = "music_poem", fadeout = 2.0 })
+end)
 callback(function()
     pause(2)
 end)
@@ -348,9 +349,7 @@ label("ch23_m_end")
 callback(function()
     quick_menu = false
 end)
--- ADVANCED RENPY: window hide
 hideWindow()
--- RENPY: play sound page_turn
 callback(function()
     playSoundString("page_turn")
 end)
@@ -1042,4 +1041,3 @@ callback(function()
     skip_poem = true
 end)
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

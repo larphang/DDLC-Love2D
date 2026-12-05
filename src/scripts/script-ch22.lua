@@ -900,4 +900,3 @@ windowAuto()
 hide("black", { layer = "front" })
 
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

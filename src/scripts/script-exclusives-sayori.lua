@@ -604,4 +604,3 @@ say("m", "Are you ready to share your poems?")
 say("mc", "Guess I should grab mine...")
 say(nil, "After making sure the crayon box is closed tightly, I return to my seat.")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

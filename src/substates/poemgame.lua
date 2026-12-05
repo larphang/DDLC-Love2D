@@ -278,6 +278,7 @@ function poemGame:update(dt)
 
     local scaleX = love.graphics.getWidth() / 1280
     local scaleY = love.graphics.getHeight() / 720
+    local previousMouseSelected = self.mouseSelected
     self.mouseSelected = nil
     for index = 1, #self.options do
         local column = index > 5 and 1 or 0
@@ -289,6 +290,9 @@ function poemGame:update(dt)
             self.mouseSelected = index
             break
         end
+    end
+    if self.mouseSelected and self.mouseSelected ~= previousMouseSelected then
+        hoverSound:clone():play()
     end
 end
 
@@ -303,6 +307,7 @@ function poemGame:mousepressed(x, y, button)
     if self.intro then
         if x >= self.startButton.x and x <= self.startButton.x + 120
             and y >= self.startButton.y - 20 and y <= self.startButton.y + 55 then
+            selectSound:clone():play()
             self.intro = false
         end
         return
@@ -324,6 +329,7 @@ end
 function poemGame:keypressed(key)
     if self.intro then
         if key == "space" or key == "return" or key == "kpenter" then
+            selectSound:clone():play()
             self.intro = false
         end
         return
@@ -334,6 +340,7 @@ function poemGame:keypressed(key)
         self.selected = 1
     end
 
+    local previousSelection = self.selected
     if key == "up" then
         local column = self.selected > 5 and 5 or 0
         local row = (self.selected - 1) % 5
@@ -348,6 +355,9 @@ function poemGame:keypressed(key)
         self.selected = self.selected <= 5 and self.selected + 5 or self.selected
     elseif key == "return" or key == "kpenter" or key == "space" then
         self:selectOption(self.selected)
+    end
+    if self.selected ~= previousSelection then
+        hoverSound:clone():play()
     end
 end
 

@@ -637,4 +637,3 @@ callback(function()
     renpyQuit()
 end)
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc

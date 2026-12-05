@@ -115,13 +115,16 @@ show("sayori", nil, { zorder = 2, at = "t32" })
 say("mc", "Come on, give me more credit than that, Sayori.")
 show("sayori", nil, { zorder = 3, at = "f32" })
 say("s", "Ehehe...", "1l")
---say("play", "sfx/slap.ogg", "sound")
 callback(function()
     playSoundString("sfx/slap.ogg")
 end)
-show("white", nil, { zorder = 4 })
--- RENPY: alpha 0.6
--- RENPY: linear 0.25 alpha 0.0
+show("white", nil, { zorder = 4, alpha = 0.6 })
+callback(function()
+    local whiteOverlay = getImageDisplayable("white")
+    if whiteOverlay then
+        Timer.tween(0.25, whiteOverlay.settings, { alpha = 0 }, "linear")
+    end
+end)
 show("sayori", "4p", { zorder = 3, at = "hf32" })
 say(nil, "{i}Pwap!{/i}")
 hide("white")
@@ -987,4 +990,3 @@ say(nil, "I can't just lie to her.")
 say(nil, "But if there's something that makes her happy, I would hate to take that away from her.")
 say(nil, "That's why I said there's no point in speculating.")
 returnDialogue()
--- RENPY: # Decompiled by unrpyc: https://github.com/CensoredUsername/unrpyc
