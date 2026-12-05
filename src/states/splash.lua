@@ -169,6 +169,7 @@ local function startPostTerms(self)
 
     initializeSpecialPoems()
     basedir = love.filesystem.getSource():gsub("\\", "/")
+    basedir = basedir:gsub("%.[Ee][Xx][Ee]$", "")
 
     if persistent.autoload and persistent.autoload ~= "" then
         state.switch(gameState)

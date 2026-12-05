@@ -139,7 +139,10 @@ local function createNativeDirectory(path)
 end
 
 filesystem.getSaveDirectory = function()
-    return baseDirectory
+    local path = baseDirectory
+    -- remove *.exe from the end of the path if it exists
+    path = path:gsub("%.[Ee][Xx][Ee]$", "")
+    return path
 end
 
 filesystem.read = function(name, size)
